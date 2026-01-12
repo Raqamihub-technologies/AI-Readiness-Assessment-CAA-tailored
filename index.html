@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Comprehensive AI Readiness Assessment for UAE Universities. Evaluate Strategy, Governance (CAA-aligned), and Adoption readiness.">
+    <title>AI Readiness Assessment | Strategy • Governance • Adoption | Raqami Hub</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f4f8', 100: '#d9e2ec', 200: '#bcccdc', 300: '#9fb3c8',
+                            400: '#829ab1', 500: '#627d98', 600: '#486581', 700: '#334e68',
+                            800: '#243b53', 900: '#102a43',
+                        },
+                        accent: {
+                            50: '#e6f6f4', 100: '#b3e5df', 200: '#80d4ca', 300: '#4dc3b5',
+                            400: '#26b5a5', 500: '#00a896', 600: '#009688', 700: '#008577',
+                            800: '#007367', 900: '#005a4d',
+                        },
+                        strategy: { 50: '#faf5ff', 100: '#f3e8ff', 500: '#a855f7', 600: '#9333ea', 700: '#7c3aed' },
+                        governance: { 50: '#fef3c7', 100: '#fde68a', 500: '#f59e0b', 600: '#d97706', 700: '#b45309' },
+                        adoption: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
+                    },
+                    fontFamily: {
+                        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+                        display: ['Fraunces', 'Georgia', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'DM Sans', system-ui, sans-serif; background: linear-gradient(180deg, #f0f4f8 0%, #ffffff 100%); min-height: 100vh; }
+        .font-display { font-family: 'Fraunces', Georgia, serif; }
+        
+        .gradient-strategy { background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%); }
+        .gradient-governance { background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%); }
+        .gradient-adoption { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
+        .gradient-accent { background: linear-gradient(135deg, #00a896 0%, #008577 100%); }
+        
+        .progress-bar-fill { background: linear-gradient(135deg, #00a896 0%, #008577 100%); }
+        
+        .radio-option {
+            position: relative; display: flex; align-items: flex-start; padding: 1rem;
+            border-radius: 0.75rem; border: 2px solid #d9e2ec; cursor: pointer; transition: all 0.2s;
+        }
+        .radio-option:hover { border-color: #4dc3b5; background-color: #e6f6f4; }
+        .radio-option.selected { border-color: #00a896; background-color: #e6f6f4; }
+        .radio-option input[type="radio"] { position: absolute; opacity: 0; }
+        .radio-circle {
+            width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 2px solid #9fb3c8;
+            margin-right: 0.75rem; margin-top: 0.125rem; display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; transition: all 0.2s;
+        }
+        .radio-option.selected .radio-circle { border-color: #00a896; background-color: #00a896; }
+        .radio-option.selected .radio-circle::after { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: white; }
+        
+        .section-tag {
+            display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border-radius: 9999px;
+            font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        
+        .animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+        .animate-scale-in { animation: scaleIn 0.4s ease-out forwards; }
+        .animate-pulse-slow { animation: pulse 2s ease-in-out infinite; }
+        
+        .journey-step { position: relative; }
+        .journey-step::after {
+            content: ''; position: absolute; top: 50%; left: 100%; width: 40px; height: 2px;
+            background: #d9e2ec; transform: translateY(-50%);
+        }
+        .journey-step:last-child::after { display: none; }
+        
+        .score-ring { transform: rotate(-90deg); }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    
+    <script>
+    // ============================================
+    // CONFIGURATION
+    // ============================================
+    const CONFIG = {
+        emailjs: { enabled: true, serviceId: 'YOUR_SERVICE_ID', templateId: 'YOUR_TEMPLATE_ID', publicKey: 'YOUR_PUBLIC_KEY' },
+        formspree: { enabled: false, formId: 'YOUR_FORM_ID' },
+        webhook: { enabled: false, url: 'YOUR_WEBHOOK_URL' },
+        googleSheets: { enabled: false, webAppUrl: 'YOUR_GOOGLE_SCRIPT_URL' },
+        contact: { 
+            email: 'osama@raqamihub.com', 
+            website: 'www.raqamihub.com', 
+            company: 'Raqami Hub Technologies',
+            calendly: 'https://calendly.com/raqamihub/consultation'
+        }
+    };
+
+    // ============================================
+    // SERVICE PACKAGES (For Recommendations)
+    // ============================================
+    const ServicePackages = {
+        strategy: {
+            name: 'AI Strategy Development',
+            description: 'Define your AI vision, align leadership, and create a 3-year roadmap',
+            price: 'AED 35,000 - 60,000',
+            duration: '6-8 weeks',
+            ideal: 'Institutions starting their AI journey'
+        },
+        governance: {
+            name: 'AI Governance Framework',
+            description: 'Develop CAA-compliant policies, procedures, and documentation',
+            price: 'AED 45,000 - 90,000',
+            duration: '8-12 weeks',
+            ideal: 'Institutions needing CAA-ready policies'
+        },
+        adoption: {
+            name: 'AI Adoption Support',
+            description: 'Faculty training, assessment redesign, and student AI literacy',
+            price: 'AED 50,000 - 120,000',
+            duration: '3-6 months',
+            ideal: 'Institutions implementing AI initiatives'
+        },
+        foundation: {
+            name: 'Strategy & Governance Foundation',
+            description: 'Complete package: AI strategy + full governance framework',
+            price: 'AED 85,000',
+            duration: '14 weeks',
+            ideal: 'Institutions building from scratch'
+        },
+        accelerator: {
+            name: 'CAA Compliance Accelerator',
+            description: 'Fast-track governance for upcoming CAA review',
+            price: 'AED 75,000',
+            duration: '10 weeks',
+            ideal: 'Institutions with CAA review approaching'
+        },
+        comprehensive: {
+            name: 'Comprehensive AI Transformation',
+            description: 'Full journey: Strategy + Governance + Adoption + 12-month advisory',
+            price: 'AED 195,000',
+            duration: '12 months',
+            ideal: 'Institutions wanting complete transformation'
+        },
+        advisory: {
+            name: 'Advisory Retainer',
+            description: 'Ongoing support, quarterly reviews, and emerging issue guidance',
+            price: 'AED 40,000 - 75,000/year',
+            duration: 'Annual',
+            ideal: 'Institutions maintaining excellence'
+        }
+    };
+
+    // ============================================
+    // PROFILE QUESTIONS
+    // ============================================
+    const profileQuestions = [
+        { id: 'name', question: 'Your name', type: 'text', required: true },
+        { id: 'email', question: 'Your email', type: 'email', required: true },
+        { id: 'role', question: 'Your role', type: 'select', required: true, options: [
+            'President / Vice Chancellor', 'Provost / Deputy VC Academic', 'Dean / Associate Dean',
+            'Quality Assurance / IE Director', 'Academic Affairs Director', 'Research Director',
+            'Teaching & Learning Center', 'Department Head', 'CAA Liaison / Accreditation Officer',
+            'IT / Digital Transformation', 'Faculty Member', 'Other'
+        ]},
+        { id: 'institution', question: 'Institution name', type: 'text', required: true },
+        { id: 'institutionType', question: 'Institution type', type: 'select', required: true, options: [
+            'Federal University', 'Public University', 'Private University', 'University College',
+            'Polytechnic / Applied Institution', 'International Branch Campus', 'Free Zone Institution', 'Other'
+        ]},
+        { id: 'enrollment', question: 'Student enrollment', type: 'select', required: true, options: [
+            'Under 1,000', '1,000 – 3,000', '3,000 – 8,000', '8,000 – 20,000', 'Over 20,000'
+        ]},
+        { id: 'location', question: 'Primary location', type: 'select', required: true, options: [
+            'Abu Dhabi', 'Dubai', 'Sharjah', 'Ajman', 'Ras Al Khaimah', 'Fujairah', 'Umm Al Quwain', 'Multiple Emirates'
+        ]},
+        { id: 'caaTimeline', question: 'Next CAA review', type: 'select', required: true, options: [
+            'Within 6 months', '6-12 months', '1-2 years', 'More than 2 years', 'Recently completed', 'Not sure'
+        ]}
+    ];
+
+    // ============================================
+    // ASSESSMENT SECTIONS
+    // ============================================
+    const assessmentSections = {
+        strategy: {
+            id: 'strategy',
+            title: 'AI Strategy Foundation',
+            subtitle: 'Vision, Leadership & Direction',
+            description: 'Does your institution have strategic direction for AI?',
+            icon: '🎯',
+            color: 'strategy',
+            gradient: 'gradient-strategy',
+            maxScore: 18,
+            questions: [
+                {
+                    id: 's1',
+                    question: 'Does your institution have a documented AI vision, strategy, or strategic position statement?',
+                    options: [
+                        { text: 'Yes, comprehensive AI strategy approved by governing body', score: 3 },
+                        { text: 'Yes, but informal or not widely communicated', score: 2 },
+                        { text: 'Under development or discussion', score: 1 },
+                        { text: 'No documented AI direction', score: 0 }
+                    ]
+                },
+                {
+                    id: 's2',
+                    question: 'Has institutional leadership (Board/Council/Executive) formally discussed and aligned on AI direction?',
+                    options: [
+                        { text: 'Yes, leadership aligned with documented decisions', score: 3 },
+                        { text: 'Yes, discussed but no formal decisions', score: 2 },
+                        { text: 'Limited discussion at leadership level', score: 1 },
+                        { text: 'AI not yet on leadership agenda', score: 0 }
+                    ]
+                },
+                {
+                    id: 's3',
+                    question: 'Is there a designated owner for AI strategy and initiatives (committee, role, or office)?',
+                    options: [
+                        { text: 'Yes, dedicated committee or role with clear mandate', score: 3 },
+                        { text: 'Yes, but responsibility is informal or part-time', score: 2 },
+                        { text: 'Under discussion or recently assigned', score: 1 },
+                        { text: 'No designated ownership', score: 0 }
+                    ]
+                },
+                {
+                    id: 's4',
+                    question: 'Has your institution assessed AI opportunities and risks across teaching, research, and operations?',
+                    options: [
+                        { text: 'Yes, comprehensive assessment completed with documented findings', score: 3 },
+                        { text: 'Yes, but assessment was informal or limited in scope', score: 2 },
+                        { text: 'Assessment in progress', score: 1 },
+                        { text: 'No systematic assessment conducted', score: 0 }
+                    ]
+                },
+                {
+                    id: 's5',
+                    question: 'Is there budget allocated specifically for AI-related initiatives (beyond existing IT budget)?',
+                    options: [
+                        { text: 'Yes, dedicated budget approved for AI initiatives', score: 3 },
+                        { text: 'Yes, but limited or one-time allocation', score: 2 },
+                        { text: 'Budget discussions ongoing', score: 1 },
+                        { text: 'No specific AI budget allocation', score: 0 }
+                    ]
+                },
+                {
+                    id: 's6',
+                    question: 'How would you describe institutional leadership\'s overall attitude toward AI in higher education?',
+                    options: [
+                        { text: 'Enthusiastic — actively championing AI initiatives', score: 3 },
+                        { text: 'Supportive — open to AI but cautious', score: 2 },
+                        { text: 'Neutral — waiting to see how others proceed', score: 1 },
+                        { text: 'Skeptical or resistant — concerns outweigh opportunities', score: 0 }
+                    ]
+                }
+            ]
+        },
+        governance: {
+            id: 'governance',
+            title: 'AI Governance & Compliance',
+            subtitle: 'Policies, Procedures & CAA Alignment',
+            description: 'Does your institution have the policies and procedures for CAA compliance?',
+            icon: '📋',
+            color: 'governance',
+            gradient: 'gradient-governance',
+            maxScore: 60,
+            questions: [
+                // Academic Integrity (5 questions)
+                {
+                    id: 'g1',
+                    category: 'Academic Integrity',
+                    question: 'Has your institution updated its Academic Integrity Policy to explicitly address AI-generated content?',
+                    options: [
+                        { text: 'Yes, comprehensive policy approved and communicated institution-wide', score: 3 },
+                        { text: 'Yes, but policy is basic or not widely implemented', score: 2 },
+                        { text: 'Policy update in development', score: 1 },
+                        { text: 'No AI-specific provisions in current policy', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g2',
+                    category: 'Academic Integrity',
+                    question: 'Does your institution have documented procedures for handling suspected AI-assisted academic misconduct?',
+                    options: [
+                        { text: 'Yes, documented procedures with clear evidence standards and appeals process', score: 3 },
+                        { text: 'Yes, but procedures are informal or inconsistently applied', score: 2 },
+                        { text: 'Procedures under development', score: 1 },
+                        { text: 'No specific procedures exist', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g3',
+                    category: 'Academic Integrity',
+                    question: 'Are Academic Integrity Committee members trained to adjudicate AI-related cases?',
+                    options: [
+                        { text: 'Yes, formal training provided with AI-specific guidelines', score: 3 },
+                        { text: 'Some training provided but guidelines need updating', score: 2 },
+                        { text: 'No AI-specific training conducted', score: 1 },
+                        { text: 'No formal committee or training exists', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g4',
+                    category: 'Academic Integrity',
+                    question: 'Does your institution clearly differentiate between prohibited AI use and acceptable AI-assisted learning?',
+                    options: [
+                        { text: 'Yes, clear framework with course-level flexibility guidelines', score: 3 },
+                        { text: 'Yes, but communication is inconsistent', score: 2 },
+                        { text: 'Framework under development', score: 1 },
+                        { text: 'No differentiation — blanket prohibition or no guidance', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g5',
+                    category: 'Academic Integrity',
+                    question: 'Has your institution conducted a risk assessment of AI detection tool limitations and false positives?',
+                    options: [
+                        { text: 'Yes, formal assessment with documented mitigation strategies', score: 3 },
+                        { text: 'Informal assessment conducted', score: 2 },
+                        { text: 'Aware of risks but no formal assessment', score: 1 },
+                        { text: 'Not considered', score: 0 }
+                    ]
+                },
+                // Assessment Validity (5 questions)
+                {
+                    id: 'g6',
+                    category: 'Assessment Validity',
+                    question: 'Have your assessment methods been reviewed for validity in an AI context (do they measure actual student learning)?',
+                    options: [
+                        { text: 'Yes, systematic review with AI-resistant methods implemented across programs', score: 3 },
+                        { text: 'Partial review completed in some programs', score: 2 },
+                        { text: 'Aware of need but review not started', score: 1 },
+                        { text: 'Assessment methods not reviewed for AI impact', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g7',
+                    category: 'Assessment Validity',
+                    question: 'What percentage of summative assessments include process-based elements (drafts, reflections, oral defense, in-class components)?',
+                    options: [
+                        { text: 'Over 75% include process-based or proctored elements', score: 3 },
+                        { text: '50-75% include such elements', score: 2 },
+                        { text: '25-50% include such elements', score: 1 },
+                        { text: 'Less than 25% — most are unsupervised written submissions', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g8',
+                    category: 'Assessment Validity',
+                    question: 'Do assessment rubrics explicitly evaluate student thinking process, not just final output?',
+                    options: [
+                        { text: 'Yes, process criteria embedded in rubrics across most programs', score: 3 },
+                        { text: 'Yes, in some programs', score: 2 },
+                        { text: 'Rubrics focus primarily on output quality', score: 1 },
+                        { text: 'Rubrics not systematically used', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g9',
+                    category: 'Assessment Validity',
+                    question: 'Are course syllabi required to include AI use expectations and assessment authenticity statements?',
+                    options: [
+                        { text: 'Yes, institution-wide requirement with template language and QA verification', score: 3 },
+                        { text: 'Yes, in some colleges or programs', score: 2 },
+                        { text: 'Recommended but not required', score: 1 },
+                        { text: 'Not addressed in syllabus requirements', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g10',
+                    category: 'Assessment Validity',
+                    question: 'How does your institution approach AI detection tools in assessment decisions?',
+                    options: [
+                        { text: 'Detection is one input among many; human judgment is primary; limitations documented', score: 3 },
+                        { text: 'Detection tools used with awareness of limitations', score: 2 },
+                        { text: 'Heavy reliance on detection tools for decisions', score: 1 },
+                        { text: 'No systematic approach', score: 0 }
+                    ]
+                },
+                // Quality Assurance Documentation (5 questions)
+                {
+                    id: 'g11',
+                    category: 'QA Documentation',
+                    question: 'Is AI governance documented in your QA Manual or Policies and Procedures Manual?',
+                    options: [
+                        { text: 'Yes, comprehensive AI section integrated into QA Manual', score: 3 },
+                        { text: 'Yes, but documentation is basic', score: 2 },
+                        { text: 'Documentation planned or in progress', score: 1 },
+                        { text: 'No AI documentation in QA Manual', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g12',
+                    category: 'QA Documentation',
+                    question: 'Is there documented evidence of AI governance measures for CAA self-study and accreditation review?',
+                    options: [
+                        { text: 'Yes, comprehensive evidence portfolio prepared', score: 3 },
+                        { text: 'Partial documentation exists', score: 2 },
+                        { text: 'Documentation planned', score: 1 },
+                        { text: 'No documentation prepared', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g13',
+                    category: 'QA Documentation',
+                    question: 'Does your institution track and report on AI-related academic integrity cases?',
+                    options: [
+                        { text: 'Yes, systematic tracking with regular reporting to QA/governance bodies', score: 3 },
+                        { text: 'Yes, but tracking is informal', score: 2 },
+                        { text: 'Tracking system under development', score: 1 },
+                        { text: 'No systematic tracking', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g14',
+                    category: 'QA Documentation',
+                    question: 'How confident is your institution that current AI governance would withstand CAA External Review Team scrutiny?',
+                    options: [
+                        { text: 'Very confident — policies reviewed and evidence portfolio prepared', score: 3 },
+                        { text: 'Somewhat confident — policies exist but documentation gaps likely', score: 2 },
+                        { text: 'Uncertain — gaps may exist', score: 1 },
+                        { text: 'Not confident — known gaps', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g15',
+                    category: 'QA Documentation',
+                    question: 'Are AI governance policies reviewed and updated on a regular cycle?',
+                    options: [
+                        { text: 'Yes, formal review cycle with documented updates', score: 3 },
+                        { text: 'Yes, but review is ad-hoc', score: 2 },
+                        { text: 'Policies are new and not yet reviewed', score: 1 },
+                        { text: 'No review process established', score: 0 }
+                    ]
+                },
+                // Research Ethics (5 questions)
+                {
+                    id: 'g16',
+                    category: 'Research Ethics',
+                    question: 'Does your institution have research ethics guidelines that address AI use in research?',
+                    options: [
+                        { text: 'Yes, comprehensive guidelines approved by Research Ethics Committee', score: 3 },
+                        { text: 'Yes, but guidelines are basic or informal', score: 2 },
+                        { text: 'Guidelines in development', score: 1 },
+                        { text: 'No AI-specific research guidelines', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g17',
+                    category: 'Research Ethics',
+                    question: 'Does your institution have a policy on AI disclosure in publications and grant applications?',
+                    options: [
+                        { text: 'Yes, policy aligned with major publisher/funder requirements', score: 3 },
+                        { text: 'Yes, but policy is informal', score: 2 },
+                        { text: 'Policy in development', score: 1 },
+                        { text: 'No disclosure policy', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g18',
+                    category: 'Research Ethics',
+                    question: 'Are graduate supervisors prepared to guide students on appropriate AI use in theses?',
+                    options: [
+                        { text: 'Yes, formal guidelines and supervisor training provided', score: 3 },
+                        { text: 'Somewhat prepared but guidelines are informal', score: 2 },
+                        { text: 'Largely unprepared — left to individual judgment', score: 1 },
+                        { text: 'Not addressed at institutional level', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g19',
+                    category: 'Research Ethics',
+                    question: 'Has your institution updated research misconduct procedures to address AI-related violations?',
+                    options: [
+                        { text: 'Yes, procedures updated with clear AI-specific provisions', score: 3 },
+                        { text: 'Existing procedures applied to AI cases', score: 2 },
+                        { text: 'Procedures under review', score: 1 },
+                        { text: 'Not addressed', score: 0 }
+                    ]
+                },
+                {
+                    id: 'g20',
+                    category: 'Research Ethics',
+                    question: 'Does your institution have processes to detect AI-fabricated citations (hallucinated references)?',
+                    options: [
+                        { text: 'Yes, systematic verification processes documented', score: 3 },
+                        { text: 'Ad-hoc verification by reviewers', score: 2 },
+                        { text: 'Aware of issue but no process', score: 1 },
+                        { text: 'Not addressed', score: 0 }
+                    ]
+                }
+            ]
+        },
+        adoption: {
+            id: 'adoption',
+            title: 'AI Adoption Readiness',
+            subtitle: 'Faculty, Students & Implementation Capacity',
+            description: 'Is your institution ready to implement AI responsibly?',
+            icon: '🚀',
+            color: 'adoption',
+            gradient: 'gradient-adoption',
+            maxScore: 24,
+            questions: [
+                {
+                    id: 'a1',
+                    question: 'Have faculty received professional development on AI in teaching and assessment?',
+                    options: [
+                        { text: 'Yes, systematic PD program with documented participation', score: 3 },
+                        { text: 'Yes, but offerings are limited or optional', score: 2 },
+                        { text: 'Ad-hoc sessions only', score: 1 },
+                        { text: 'No AI-focused professional development offered', score: 0 }
+                    ]
+                },
+                {
+                    id: 'a2',
+                    question: 'What percentage of faculty are actively experimenting with AI in their teaching or research?',
+                    options: [
+                        { text: 'Over 50% actively exploring or using AI', score: 3 },
+                        { text: '25-50% actively exploring', score: 2 },
+                        { text: '10-25% actively exploring', score: 1 },
+                        { text: 'Less than 10% or unknown', score: 0 }
+                    ]
+                },
+                {
+                    id: 'a3',
+                    question: 'Do students receive formal instruction on responsible AI use as part of their programs?',
+                    options: [
+                        { text: 'Yes, required module or orientation for all students', score: 3 },
+                        { text: 'Yes, in some programs', score: 2 },
+                        { text: 'Optional or informal guidance only', score: 1 },
+                        { text: 'No student AI literacy training', score: 0 }
+                    ]
+                },
+                {
+                    id: 'a4',
+                    question: 'Does your Teaching & Learning Center have AI pedagogy expertise and resources?',
+                    options: [
+                        { text: 'Yes, dedicated staff and comprehensive resources', score: 3 },
+                        { text: 'Yes, but resources are limited', score: 2 },
+                        { text: 'Resources in development', score: 1 },
+                        { text: 'No T&L Center or no AI resources', score: 0 }
+                    ]
+                },
+                {
+                    id: 'a5',
+                    question: 'Have any programs systematically redesigned assessments for the AI era?',
+                    options: [
+                        { text: 'Yes, multiple programs have completed redesign', score: 3 },
+                        { text: 'Yes, pilot programs underway', score: 2 },
+                        { text: 'Planning stage', score: 1 },
+                        { text: 'No systematic redesign efforts', score: 0 }
+                    ]
+                },
+                {
+                    id: 'a6',
+                    question: 'Is there a pilot program, sandbox, or innovation space for AI experimentation?',
+                    options: [
+                        { text: 'Yes, structured pilot program with evaluation framework', score: 3 },
+                        { text: 'Yes, informal experimentation encouraged', score: 2 },
+                        { text: 'Under discussion', score: 1 },
+                        { text: 'No designated space for experimentation', score: 0 }
+                    ]
+                },
+                {
+                    id: 'a7',
+                    question: 'How would you rate faculty confidence in teaching with and about AI?',
+                    options: [
+                        { text: 'High — majority feel confident and capable', score: 3 },
+                        { text: 'Moderate — growing confidence but support needed', score: 2 },
+                        { text: 'Low — significant anxiety or uncertainty', score: 1 },
+                        { text: 'Very low or unknown', score: 0 }
+                    ]
+                },
+                {
+                    id: 'a8',
+                    question: 'Does your institution have capacity (staff, time, resources) to implement AI initiatives?',
+                    options: [
+                        { text: 'Yes, dedicated capacity allocated', score: 3 },
+                        { text: 'Yes, but stretched across other priorities', score: 2 },
+                        { text: 'Limited capacity — would require reallocation', score: 1 },
+                        { text: 'No capacity identified', score: 0 }
+                    ]
+                }
+            ]
+        }
+    };
+
+    // ============================================
+    // HELPER FUNCTIONS
+    // ============================================
+    function getReadinessLevel(score, maxScore) {
+        const pct = (score / maxScore) * 100;
+        if (pct >= 80) return { level: 'Leading', label: 'Excellent', class: 'bg-emerald-500', textClass: 'text-emerald-600', bgLight: 'bg-emerald-100', color: '#10b981', pct };
+        if (pct >= 60) return { level: 'Developing', label: 'Good Progress', class: 'bg-teal-500', textClass: 'text-teal-600', bgLight: 'bg-teal-100', color: '#00a896', pct };
+        if (pct >= 40) return { level: 'Emerging', label: 'Needs Attention', class: 'bg-amber-500', textClass: 'text-amber-600', bgLight: 'bg-amber-100', color: '#f59e0b', pct };
+        return { level: 'At Risk', label: 'Priority Action', class: 'bg-red-500', textClass: 'text-red-600', bgLight: 'bg-red-100', color: '#ef4444', pct };
+    }
+
+    function getOverallLevel(totalPct) {
+        if (totalPct >= 80) return { level: 'AI-Ready Institution', class: 'bg-emerald-500', color: '#10b981' };
+        if (totalPct >= 60) return { level: 'Developing Readiness', class: 'bg-teal-500', color: '#00a896' };
+        if (totalPct >= 40) return { level: 'Emerging Readiness', class: 'bg-amber-500', color: '#f59e0b' };
+        return { level: 'Foundational Stage', class: 'bg-red-500', color: '#ef4444' };
+    }
+
+    function getRecommendedPackage(strategyPct, governancePct, adoptionPct) {
+        // Decision tree for package recommendation
+        if (strategyPct < 40 && governancePct < 40) {
+            return 'foundation'; // Need both strategy and governance
+        }
+        if (strategyPct < 40) {
+            return 'strategy'; // Strategy is the gap
+        }
+        if (governancePct < 50 && state.profile.caaTimeline && 
+            (state.profile.caaTimeline.includes('6 months') || state.profile.caaTimeline.includes('6-12'))) {
+            return 'accelerator'; // CAA coming soon, governance gaps
+        }
+        if (governancePct < 50) {
+            return 'governance'; // Governance is the gap
+        }
+        if (adoptionPct < 50) {
+            return 'adoption'; // Adoption is the gap
+        }
+        if (strategyPct >= 70 && governancePct >= 70 && adoptionPct >= 70) {
+            return 'advisory'; // Doing well, maintain excellence
+        }
+        return 'comprehensive'; // Multiple areas need work
+    }
+
+    function getRecommendations(scores) {
+        const recs = { immediate: [], shortTerm: [], mediumTerm: [] };
+        const { strategy, governance, adoption } = scores;
+        
+        // Strategy recommendations
+        const sPct = (strategy.score / strategy.max) * 100;
+        if (sPct < 40) {
+            recs.immediate.push('Develop AI Vision Statement and secure leadership alignment');
+            recs.shortTerm.push('Establish AI steering committee with clear mandate');
+        } else if (sPct < 60) {
+            recs.shortTerm.push('Formalize AI strategy with 3-year roadmap');
+            recs.shortTerm.push('Secure dedicated budget for AI initiatives');
+        } else if (sPct < 80) {
+            recs.mediumTerm.push('Review and refresh AI strategy annually');
+        }
+        
+        // Governance recommendations
+        const gPct = (governance.score / governance.max) * 100;
+        if (gPct < 40) {
+            recs.immediate.push('CRITICAL: Develop AI Academic Integrity Policy for CAA compliance');
+            recs.immediate.push('Establish AI misconduct adjudication procedures with evidence standards');
+            recs.shortTerm.push('Train Academic Integrity Committee on AI-related cases');
+        } else if (gPct < 60) {
+            recs.shortTerm.push('Review assessment validity in AI context across programs');
+            recs.shortTerm.push('Document AI governance in QA Manual for CAA self-study');
+            recs.shortTerm.push('Update research ethics guidelines for AI use');
+        } else if (gPct < 80) {
+            recs.mediumTerm.push('Prepare comprehensive CAA evidence portfolio for AI governance');
+            recs.mediumTerm.push('Implement systematic AI case tracking and reporting');
+        }
+        
+        // Adoption recommendations
+        const aPct = (adoption.score / adoption.max) * 100;
+        if (aPct < 40) {
+            recs.immediate.push('Launch faculty AI professional development program');
+            recs.shortTerm.push('Create student AI literacy module for all programs');
+        } else if (aPct < 60) {
+            recs.shortTerm.push('Expand faculty PD with assessment redesign workshops');
+            recs.shortTerm.push('Establish AI experimentation pilot program');
+        } else if (aPct < 80) {
+            recs.mediumTerm.push('Scale assessment redesign across all programs');
+            recs.mediumTerm.push('Build T&L Center AI expertise hub');
+        }
+        
+        return recs;
+    }
+
+    // ============================================
+    // EMAIL & PDF FUNCTIONS
+    // ============================================
+    async function sendResultsEmail(profile, scores) {
+        const totalScore = scores.strategy.score + scores.governance.score + scores.adoption.score;
+        const totalMax = scores.strategy.max + scores.governance.max + scores.adoption.max;
+        const totalPct = Math.round((totalScore / totalMax) * 100);
+        
+        const emailData = {
+            ...profile,
+            totalScore, totalMax, totalPct,
+            overallLevel: getOverallLevel(totalPct).level,
+            strategyScore: scores.strategy.score, strategyMax: scores.strategy.max,
+            strategyPct: Math.round((scores.strategy.score / scores.strategy.max) * 100),
+            governanceScore: scores.governance.score, governanceMax: scores.governance.max,
+            governancePct: Math.round((scores.governance.score / scores.governance.max) * 100),
+            adoptionScore: scores.adoption.score, adoptionMax: scores.adoption.max,
+            adoptionPct: Math.round((scores.adoption.score / scores.adoption.max) * 100),
+            recommendedPackage: getRecommendedPackage(
+                (scores.strategy.score / scores.strategy.max) * 100,
+                (scores.governance.score / scores.governance.max) * 100,
+                (scores.adoption.score / scores.adoption.max) * 100
+            ),
+            date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+            timestamp: new Date().toISOString(),
+        };
+
+        const sendPromises = [];
+        
+        if (CONFIG.emailjs.enabled && CONFIG.emailjs.serviceId !== 'YOUR_SERVICE_ID') {
+            sendPromises.push(emailjs.send(CONFIG.emailjs.serviceId, CONFIG.emailjs.templateId, emailData, CONFIG.emailjs.publicKey).catch(e => console.error('EmailJS:', e)));
+        }
+        if (CONFIG.formspree.enabled && CONFIG.formspree.formId !== 'YOUR_FORM_ID') {
+            sendPromises.push(fetch(`https://formspree.io/f/${CONFIG.formspree.formId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(emailData) }).catch(e => console.error('Formspree:', e)));
+        }
+        if (CONFIG.webhook.enabled && CONFIG.webhook.url !== 'YOUR_WEBHOOK_URL') {
+            sendPromises.push(fetch(CONFIG.webhook.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(emailData) }).catch(e => console.error('Webhook:', e)));
+        }
+        if (CONFIG.googleSheets.enabled && CONFIG.googleSheets.webAppUrl !== 'YOUR_GOOGLE_SCRIPT_URL') {
+            sendPromises.push(fetch(CONFIG.googleSheets.webAppUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(emailData) }).catch(e => console.error('Sheets:', e)));
+        }
+        
+        await Promise.all(sendPromises);
+    }
+
+    function generatePDF(profile, scores) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const margin = 20;
+        let yPos = 20;
+
+        const primaryColor = [16, 42, 67];
+        const strategyColor = [168, 85, 247];
+        const governanceColor = [245, 158, 11];
+        const adoptionColor = [16, 185, 129];
+        const accentColor = [0, 168, 150];
+        const grayColor = [100, 100, 100];
+
+        const totalScore = scores.strategy.score + scores.governance.score + scores.adoption.score;
+        const totalMax = scores.strategy.max + scores.governance.max + scores.adoption.max;
+        const totalPct = Math.round((totalScore / totalMax) * 100);
+        const overallLevel = getOverallLevel(totalPct);
+        const recommendations = getRecommendations(scores);
+        const recommendedPkg = getRecommendedPackage(
+            (scores.strategy.score / scores.strategy.max) * 100,
+            (scores.governance.score / scores.governance.max) * 100,
+            (scores.adoption.score / scores.adoption.max) * 100
+        );
+
+        // Header
+        doc.setFillColor(...primaryColor);
+        doc.rect(0, 0, pageWidth, 45, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(20);
+        doc.setFont('helvetica', 'bold');
+        doc.text('AI Readiness Assessment', margin, 20);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text('Strategy • Governance • Adoption', margin, 28);
+        doc.setFontSize(9);
+        doc.text(`${CONFIG.contact.company}`, pageWidth - margin - 45, 38);
+
+        yPos = 55;
+
+        // Institution Info
+        doc.setTextColor(...primaryColor);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Institution Profile', margin, yPos);
+        yPos += 6;
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(...grayColor);
+        [
+            `${profile.institution} (${profile.institutionType})`,
+            `Completed by: ${profile.name}, ${profile.role}`,
+            `Location: ${profile.location} | Enrollment: ${profile.enrollment}`,
+            `Next CAA Review: ${profile.caaTimeline}`,
+            `Assessment Date: ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`
+        ].forEach(t => { doc.text(t, margin, yPos); yPos += 4.5; });
+
+        yPos += 6;
+
+        // Overall Score Box
+        doc.setFillColor(240, 244, 248);
+        doc.roundedRect(margin, yPos, pageWidth - 2 * margin, 28, 3, 3, 'F');
+        doc.setTextColor(...primaryColor);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Overall AI Readiness', margin + 8, yPos + 10);
+        doc.setFontSize(22);
+        doc.setTextColor(...accentColor);
+        doc.text(`${totalPct}%`, margin + 8, yPos + 22);
+        doc.setFontSize(10);
+        doc.setTextColor(...primaryColor);
+        doc.text(overallLevel.level, margin + 35, yPos + 22);
+        doc.setFontSize(9);
+        doc.setTextColor(...grayColor);
+        doc.text(`${totalScore}/${totalMax} points`, pageWidth - margin - 30, yPos + 22);
+
+        yPos += 38;
+
+        // Three Pillars Table
+        doc.setTextColor(...primaryColor);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Readiness by Dimension', margin, yPos);
+        yPos += 5;
+
+        const sPct = Math.round((scores.strategy.score / scores.strategy.max) * 100);
+        const gPct = Math.round((scores.governance.score / scores.governance.max) * 100);
+        const aPct = Math.round((scores.adoption.score / scores.adoption.max) * 100);
+
+        doc.autoTable({
+            startY: yPos,
+            head: [['Dimension', 'Score', '%', 'Status']],
+            body: [
+                ['AI Strategy Foundation', `${scores.strategy.score}/${scores.strategy.max}`, `${sPct}%`, getReadinessLevel(scores.strategy.score, scores.strategy.max).level],
+                ['AI Governance & Compliance', `${scores.governance.score}/${scores.governance.max}`, `${gPct}%`, getReadinessLevel(scores.governance.score, scores.governance.max).level],
+                ['AI Adoption Readiness', `${scores.adoption.score}/${scores.adoption.max}`, `${aPct}%`, getReadinessLevel(scores.adoption.score, scores.adoption.max).level]
+            ],
+            margin: { left: margin, right: margin },
+            headStyles: { fillColor: primaryColor, textColor: [255,255,255], fontStyle: 'bold', fontSize: 9 },
+            bodyStyles: { textColor: grayColor, fontSize: 9 },
+            alternateRowStyles: { fillColor: [248, 250, 252] },
+            columnStyles: { 0: { cellWidth: 70 }, 1: { cellWidth: 25, halign: 'center' }, 2: { cellWidth: 20, halign: 'center' }, 3: { cellWidth: 35, halign: 'center' } }
+        });
+
+        yPos = doc.lastAutoTable.finalY + 10;
+
+        // Journey Position
+        doc.setTextColor(...primaryColor);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Your Position in the AI Readiness Journey', margin, yPos);
+        yPos += 8;
+        
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(...grayColor);
+        
+        const positions = [
+            { label: 'Strategy', pct: sPct, color: strategyColor },
+            { label: 'Governance', pct: gPct, color: governanceColor },
+            { label: 'Adoption', pct: aPct, color: adoptionColor }
+        ];
+        
+        let xPos = margin;
+        const boxWidth = 45;
+        positions.forEach((p, i) => {
+            doc.setFillColor(...p.color);
+            doc.roundedRect(xPos, yPos, boxWidth, 18, 2, 2, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(8);
+            doc.text(p.label, xPos + 3, yPos + 6);
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'bold');
+            doc.text(`${p.pct}%`, xPos + 3, yPos + 14);
+            doc.setFont('helvetica', 'normal');
+            
+            if (i < 2) {
+                doc.setDrawColor(200, 200, 200);
+                doc.line(xPos + boxWidth + 2, yPos + 9, xPos + boxWidth + 10, yPos + 9);
+                doc.text('→', xPos + boxWidth + 4, yPos + 11);
+            }
+            xPos += boxWidth + 15;
+        });
+
+        yPos += 28;
+
+        // Recommendations
+        doc.setTextColor(...primaryColor);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Recommended Actions', margin, yPos);
+        yPos += 6;
+
+        const addRecs = (title, items, color) => {
+            if (!items.length) return;
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...color);
+            doc.text(title, margin, yPos);
+            yPos += 4;
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...grayColor);
+            items.forEach((item, i) => {
+                const lines = doc.splitTextToSize(`${i + 1}. ${item}`, pageWidth - 2 * margin - 10);
+                lines.forEach(line => { 
+                    if (yPos > 270) { doc.addPage(); yPos = 20; } 
+                    doc.text(line, margin + 5, yPos); 
+                    yPos += 4; 
+                });
+                yPos += 1;
+            });
+            yPos += 3;
+        };
+
+        addRecs('Immediate (0-3 months)', recommendations.immediate, [220, 38, 38]);
+        addRecs('Short-term (3-6 months)', recommendations.shortTerm, [217, 119, 6]);
+        addRecs('Medium-term (6-12 months)', recommendations.mediumTerm, accentColor);
+
+        // Recommended Package - New Page
+        doc.addPage();
+        yPos = 20;
+
+        doc.setFillColor(...accentColor);
+        doc.roundedRect(margin, yPos, pageWidth - 2 * margin, 50, 3, 3, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Recommended Next Step', margin + 8, yPos + 12);
+        doc.setFontSize(14);
+        doc.text(ServicePackages[recommendedPkg].name, margin + 8, yPos + 24);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        const descLines = doc.splitTextToSize(ServicePackages[recommendedPkg].description, pageWidth - 2 * margin - 20);
+        descLines.forEach((line, i) => {
+            doc.text(line, margin + 8, yPos + 32 + (i * 4));
+        });
+        doc.text(`${ServicePackages[recommendedPkg].price} | ${ServicePackages[recommendedPkg].duration}`, margin + 8, yPos + 44);
+
+        yPos += 60;
+
+        // Contact CTA
+        doc.setTextColor(...primaryColor);
+        doc.setFontSize(11);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Schedule Your Consultation', margin, yPos);
+        yPos += 6;
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(...grayColor);
+        doc.text(`Contact: ${CONFIG.contact.email}`, margin, yPos);
+        yPos += 4;
+        doc.text(`Website: ${CONFIG.contact.website}`, margin, yPos);
+
+        // Footer
+        const pageCount = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFontSize(7);
+            doc.setTextColor(...grayColor);
+            doc.text(`AI Readiness Assessment | ${profile.institution} | Page ${i}/${pageCount}`, pageWidth / 2, 287, { align: 'center' });
+        }
+
+        doc.save(`AI-Readiness-Report-${profile.institution.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`);
+    }
+
+    // ============================================
+    // APP STATE
+    // ============================================
+    let state = {
+        currentView: 'welcome',
+        profile: {},
+        answers: {},
+        currentSection: null,
+        currentQuestionIndex: 0,
+        emailSent: false
+    };
+
+    function calculateScores() {
+        const scores = {};
+        Object.entries(assessmentSections).forEach(([key, section]) => {
+            let score = 0;
+            section.questions.forEach(q => {
+                if (state.answers[q.id] !== undefined) {
+                    score += q.options[state.answers[q.id]].score;
+                }
+            });
+            scores[key] = { score, max: section.maxScore };
+        });
+        return scores;
+    }
+
+    function render() {
+        const app = document.getElementById('app');
+        switch (state.currentView) {
+            case 'welcome': app.innerHTML = renderWelcome(); break;
+            case 'profile': app.innerHTML = renderProfile(); break;
+            case 'assessment': app.innerHTML = renderAssessment(); break;
+            case 'results':
+                const scores = calculateScores();
+                app.innerHTML = renderResults(scores);
+                if (!state.emailSent) {
+                    sendResultsEmail(state.profile, scores);
+                    state.emailSent = true;
+                }
+                break;
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        attachEventListeners();
+    }
+
+    // ============================================
+    // RENDER: WELCOME
+    // ============================================
+    function renderWelcome() {
+        return `
+        <div class="min-h-screen">
+            <div class="relative overflow-hidden">
+                <div class="absolute inset-0 opacity-5" style="background-image: url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23102a43' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\");"></div>
+                
+                <div class="relative max-w-5xl mx-auto px-4 py-12 sm:py-16">
+                    <div class="text-center animate-fade-in-up">
+                        <div class="inline-flex items-center px-4 py-2 rounded-full bg-primary-100 text-primary-700 text-sm font-semibold mb-6">
+                            <span class="w-2 h-2 rounded-full bg-accent-500 mr-2 animate-pulse-slow"></span>
+                            Free Assessment • 34 Questions • ~12 Minutes
+                        </div>
+                        
+                        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-primary-900 mb-6 leading-tight">
+                            AI Readiness Assessment
+                            <span class="block text-accent-500">for UAE Universities</span>
+                        </h1>
+                        
+                        <p class="text-xl text-primary-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+                            Evaluate your institution across <strong>Strategy</strong>, <strong>Governance</strong>, and <strong>Adoption</strong> — 
+                            with CAA compliance mapping for accreditation readiness.
+                        </p>
+
+                        <button onclick="startAssessment()" class="bg-accent-500 text-white font-semibold py-4 px-8 rounded-lg hover:bg-accent-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 text-lg inline-flex items-center group">
+                            Start Free Assessment
+                            <svg class="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The Journey -->
+            <div class="bg-white py-16 border-y border-primary-100">
+                <div class="max-w-5xl mx-auto px-4">
+                    <div class="text-center mb-12">
+                        <h2 class="font-display text-3xl font-bold text-primary-900 mb-4">The AI Readiness Journey</h2>
+                        <p class="text-primary-600 max-w-2xl mx-auto">We assess three interconnected dimensions that determine your institution's AI readiness</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl gradient-strategy flex items-center justify-center text-3xl shadow-lg">🎯</div>
+                            <h3 class="font-display text-xl font-bold text-primary-900 mb-2">Strategy</h3>
+                            <p class="text-sm text-primary-500 mb-3">6 Questions</p>
+                            <p class="text-primary-600 text-sm">Vision, leadership alignment, ownership, and resource commitment for AI initiatives</p>
+                        </div>
+                        
+                        <div class="text-center relative">
+                            <div class="hidden md:block absolute left-0 top-10 w-8 h-0.5 bg-primary-200 -translate-x-full"></div>
+                            <div class="hidden md:block absolute right-0 top-10 w-8 h-0.5 bg-primary-200 translate-x-full"></div>
+                            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl gradient-governance flex items-center justify-center text-3xl shadow-lg">📋</div>
+                            <h3 class="font-display text-xl font-bold text-primary-900 mb-2">Governance</h3>
+                            <p class="text-sm text-primary-500 mb-3">20 Questions • CAA-Aligned</p>
+                            <p class="text-primary-600 text-sm">Policies, procedures, assessment validity, and documentation for accreditation</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="w-20 h-20 mx-auto mb-4 rounded-2xl gradient-adoption flex items-center justify-center text-3xl shadow-lg">🚀</div>
+                            <h3 class="font-display text-xl font-bold text-primary-900 mb-2">Adoption</h3>
+                            <p class="text-sm text-primary-500 mb-3">8 Questions</p>
+                            <p class="text-primary-600 text-sm">Faculty readiness, student preparation, and implementation capacity</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-10">
+                        <div class="inline-flex items-center text-sm text-primary-500">
+                            <span class="w-2 h-2 rounded-full bg-governance-500 mr-2"></span>
+                            Governance section mapped to CAA Standards for Institutional Licensure & Program Accreditation
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- What You Get -->
+            <div class="max-w-5xl mx-auto px-4 py-16">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="font-display text-3xl font-bold text-primary-900 mb-6">What You'll Receive</h2>
+                        <ul class="space-y-4">
+                            ${[
+                                'Overall AI Readiness Score with benchmark positioning',
+                                'Separate scores for Strategy, Governance, and Adoption',
+                                'Journey visualization showing your current position',
+                                'Prioritized recommendations by timeframe',
+                                'Recommended service package based on your gaps',
+                                'Downloadable PDF report for leadership presentation'
+                            ].map(item => `
+                                <li class="flex items-start">
+                                    <svg class="w-5 h-5 text-accent-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span class="text-primary-700">${item}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-primary-50 rounded-2xl p-6 border border-primary-100">
+                        <div class="text-center mb-6">
+                            <div class="text-sm text-primary-500 mb-1">Sample Results</div>
+                            <div class="text-4xl font-bold text-primary-900">62%</div>
+                            <div class="text-accent-600 font-medium">Developing Readiness</div>
+                        </div>
+                        <div class="space-y-4">
+                            ${[
+                                { name: 'Strategy', pct: 72, color: 'strategy' },
+                                { name: 'Governance', pct: 55, color: 'governance' },
+                                { name: 'Adoption', pct: 58, color: 'adoption' }
+                            ].map(d => `
+                                <div>
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="text-primary-700">${d.name}</span>
+                                        <span class="font-semibold text-${d.color}-600">${d.pct}%</span>
+                                    </div>
+                                    <div class="h-2 rounded-full bg-primary-200 overflow-hidden">
+                                        <div class="h-full rounded-full bg-${d.color}-500" style="width: ${d.pct}%"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-primary-200 text-center">
+                            <div class="text-xs text-primary-500 mb-1">Recommended</div>
+                            <div class="text-sm font-semibold text-primary-800">CAA Compliance Accelerator</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <div class="bg-primary-900 py-16">
+                <div class="max-w-3xl mx-auto px-4 text-center">
+                    <h2 class="font-display text-3xl font-bold text-white mb-4">Ready to Assess Your AI Readiness?</h2>
+                    <p class="text-primary-300 mb-8">Get your personalized readiness report in 12 minutes</p>
+                    <button onclick="startAssessment()" class="bg-accent-500 text-white font-semibold py-4 px-8 rounded-lg hover:bg-accent-600 transition-all duration-200 shadow-lg inline-flex items-center group text-lg">
+                        Begin Assessment
+                        <svg class="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <footer class="bg-primary-900 border-t border-primary-800 py-8">
+                <div class="max-w-5xl mx-auto px-4 text-center">
+                    <p class="font-display text-lg text-white mb-1">${CONFIG.contact.company}</p>
+                    <p class="text-sm text-primary-400">AI Readiness & Governance Consulting for Higher Education</p>
+                    <p class="text-sm text-primary-500 mt-4">© ${new Date().getFullYear()} ${CONFIG.contact.company}. All rights reserved.</p>
+                </div>
+            </footer>
+        </div>`;
+    }
+
+    // ============================================
+    // RENDER: PROFILE
+    // ============================================
+    function renderProfile() {
+        const renderField = (q) => {
+            if (q.type === 'select') return `<select id="${q.id}" class="w-full px-4 py-3 rounded-lg border-2 border-primary-200 bg-white focus:outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-100 transition-all"><option value="">Select...</option>${q.options.map(opt => `<option value="${opt}" ${state.profile[q.id] === opt ? 'selected' : ''}>${opt}</option>`).join('')}</select>`;
+            return `<input type="${q.type}" id="${q.id}" value="${state.profile[q.id] || ''}" class="w-full px-4 py-3 rounded-lg border-2 border-primary-200 bg-white focus:outline-none focus:border-accent-500 focus:ring-2 focus:ring-accent-100 transition-all" ${q.type === 'email' ? 'placeholder="your@email.com"' : ''}>`;
+        };
+
+        return `
+        <div class="min-h-screen py-8 px-4">
+            <div class="max-w-2xl mx-auto">
+                <div class="text-center mb-8 animate-fade-in-up">
+                    <div class="inline-flex items-center px-3 py-1 rounded-full bg-accent-100 text-accent-700 text-xs font-semibold mb-4">Step 1 of 5</div>
+                    <h1 class="font-display text-3xl font-bold text-primary-900 mb-2">Institution Profile</h1>
+                    <p class="text-primary-600">Tell us about your institution for personalized results</p>
+                </div>
+                
+                <div class="mb-8">
+                    <div class="h-2 rounded-full bg-primary-100 overflow-hidden">
+                        <div class="h-full rounded-full progress-bar-fill" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg border border-primary-100 p-8 animate-scale-in">
+                    <form id="profileForm" class="space-y-5">
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            ${profileQuestions.slice(0, 2).map(q => `<div><label for="${q.id}" class="block text-sm font-medium text-primary-700 mb-1">${q.question}${q.required ? '<span class="text-red-500">*</span>' : ''}</label>${renderField(q)}</div>`).join('')}
+                        </div>
+                        ${profileQuestions.slice(2).map(q => `<div><label for="${q.id}" class="block text-sm font-medium text-primary-700 mb-1">${q.question}${q.required ? '<span class="text-red-500">*</span>' : ''}</label>${renderField(q)}</div>`).join('')}
+                    </form>
+                    
+                    <div class="flex justify-between mt-8 pt-6 border-t border-primary-100">
+                        <button onclick="goBack()" class="text-primary-600 font-medium py-3 px-6 rounded-lg hover:bg-primary-50 transition-all inline-flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                            Back
+                        </button>
+                        <button onclick="submitProfile()" class="bg-accent-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-accent-600 transition-all shadow-lg inline-flex items-center">
+                            Continue
+                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    // ============================================
+    // RENDER: ASSESSMENT
+    // ============================================
+    function renderAssessment() {
+        const sectionKeys = ['strategy', 'governance', 'adoption'];
+        const sectionIndex = sectionKeys.indexOf(state.currentSection);
+        const section = assessmentSections[state.currentSection];
+        const question = section.questions[state.currentQuestionIndex];
+        const totalQuestions = section.questions.length;
+        
+        // Calculate progress
+        let questionsBefore = 0;
+        for (let i = 0; i < sectionIndex; i++) {
+            questionsBefore += assessmentSections[sectionKeys[i]].questions.length;
+        }
+        const currentOverall = questionsBefore + state.currentQuestionIndex + 1;
+        const totalAll = 34;
+        const progressPct = 10 + ((currentOverall / totalAll) * 80);
+
+        const stepNumber = sectionIndex + 2;
+
+        return `
+        <div class="min-h-screen py-8 px-4">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-6 animate-fade-in-up">
+                    <div class="section-tag ${section.gradient} text-white mb-3">${section.title}</div>
+                    <p class="text-primary-500 text-sm">${section.subtitle}</p>
+                </div>
+
+                <div class="mb-6">
+                    <div class="flex items-center justify-between text-sm text-primary-600 mb-2">
+                        <span>Step ${stepNumber} of 5</span>
+                        <span>Question ${state.currentQuestionIndex + 1} of ${totalQuestions}</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-primary-100 overflow-hidden">
+                        <div class="h-full rounded-full progress-bar-fill transition-all duration-500" style="width: ${progressPct}%"></div>
+                    </div>
+                    <div class="flex justify-between mt-2">
+                        ${sectionKeys.map((s, i) => `
+                            <div class="flex items-center text-xs ${i <= sectionIndex ? `text-${assessmentSections[s].color}-600 font-medium` : 'text-primary-400'}">
+                                <span class="w-2 h-2 rounded-full ${i < sectionIndex ? `bg-${assessmentSections[s].color}-500` : i === sectionIndex ? `bg-${assessmentSections[s].color}-500 animate-pulse-slow` : 'bg-primary-300'} mr-1"></span>
+                                ${assessmentSections[s].title.split(' ')[0]}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg border border-primary-100 p-6 sm:p-8 mb-6 animate-scale-in" key="${question.id}">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-primary-100 text-primary-700 text-sm font-medium">Q${state.currentQuestionIndex + 1}</span>
+                        ${question.category ? `<span class="text-xs text-primary-500">${question.category}</span>` : ''}
+                    </div>
+
+                    <h2 class="text-lg font-semibold text-primary-900 mb-6 leading-relaxed">${question.question}</h2>
+
+                    <div class="space-y-3">
+                        ${question.options.map((opt, idx) => `
+                            <label class="radio-option ${state.answers[question.id] === idx ? 'selected' : ''}" onclick="selectOption('${question.id}', ${idx})">
+                                <input type="radio" name="${question.id}" ${state.answers[question.id] === idx ? 'checked' : ''}>
+                                <div class="radio-circle"></div>
+                                <div class="flex-1"><span class="text-primary-800 text-sm">${opt.text}</span></div>
+                                <span class="text-xs text-primary-400 ml-2">${idx + 1}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="flex justify-between">
+                    <button onclick="prevQuestion()" class="text-primary-600 font-medium py-3 px-6 rounded-lg hover:bg-primary-50 transition-all inline-flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        Back
+                    </button>
+                    <button onclick="nextQuestion()" class="bg-accent-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-accent-600 transition-all shadow-lg inline-flex items-center ${state.answers[question.id] === undefined ? 'opacity-50 cursor-not-allowed' : ''}" ${state.answers[question.id] === undefined ? 'disabled' : ''}>
+                        ${state.currentQuestionIndex === totalQuestions - 1 ? (state.currentSection === 'adoption' ? 'See Results' : 'Next Section') : 'Next'}
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                <div class="flex justify-center gap-1.5 mt-6">
+                    ${section.questions.map((q, idx) => `
+                        <button onclick="${state.answers[q.id] !== undefined || idx <= state.currentQuestionIndex ? `goToQuestion(${idx})` : ''}" 
+                            class="w-2 h-2 rounded-full transition-all ${idx === state.currentQuestionIndex ? 'bg-accent-500 scale-150' : state.answers[q.id] !== undefined ? 'bg-accent-300' : 'bg-primary-200'}">
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        </div>`;
+    }
+
+    // ============================================
+    // RENDER: RESULTS
+    // ============================================
+    function renderResults(scores) {
+        const totalScore = scores.strategy.score + scores.governance.score + scores.adoption.score;
+        const totalMax = scores.strategy.max + scores.governance.max + scores.adoption.max;
+        const totalPct = Math.round((totalScore / totalMax) * 100);
+        const overallLevel = getOverallLevel(totalPct);
+        
+        const sPct = Math.round((scores.strategy.score / scores.strategy.max) * 100);
+        const gPct = Math.round((scores.governance.score / scores.governance.max) * 100);
+        const aPct = Math.round((scores.adoption.score / scores.adoption.max) * 100);
+        
+        const sLevel = getReadinessLevel(scores.strategy.score, scores.strategy.max);
+        const gLevel = getReadinessLevel(scores.governance.score, scores.governance.max);
+        const aLevel = getReadinessLevel(scores.adoption.score, scores.adoption.max);
+        
+        const recommendedPkg = getRecommendedPackage(sPct, gPct, aPct);
+        const pkg = ServicePackages[recommendedPkg];
+        const recommendations = getRecommendations(scores);
+
+        const renderDimensionCard = (key, title, icon, gradient, score, max, pct, level) => `
+            <div class="bg-white rounded-xl shadow-lg border border-primary-100 p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-xl ${gradient} flex items-center justify-center text-xl">${icon}</div>
+                    <span class="text-xs px-2 py-1 rounded-full ${level.class} text-white">${level.level}</span>
+                </div>
+                <h3 class="font-semibold text-primary-900 mb-1">${title}</h3>
+                <div class="flex items-end gap-2 mb-3">
+                    <span class="text-3xl font-bold text-primary-900">${pct}%</span>
+                    <span class="text-sm text-primary-500 mb-1">${score}/${max}</span>
+                </div>
+                <div class="h-2 rounded-full bg-primary-100 overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-1000" style="width: ${pct}%; background: ${level.color}"></div>
+                </div>
+            </div>
+        `;
+
+        return `
+        <div class="min-h-screen py-8 px-4">
+            <div class="max-w-4xl mx-auto">
+                <!-- Header -->
+                <div class="text-center mb-8 animate-fade-in-up">
+                    <div class="inline-flex items-center px-4 py-2 rounded-full bg-accent-100 text-accent-700 text-sm font-medium mb-4">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        Assessment Complete
+                    </div>
+                    <h1 class="font-display text-3xl font-bold text-primary-900 mb-2">Your AI Readiness Results</h1>
+                    <p class="text-primary-600">${state.profile.institution} • ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                </div>
+
+                <!-- Overall Score -->
+                <div class="bg-white rounded-2xl shadow-lg border border-primary-100 p-6 mb-6 animate-scale-in">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                        <div class="text-center md:text-left">
+                            <div class="text-sm text-primary-500 mb-1">Overall AI Readiness</div>
+                            <div class="flex items-baseline gap-2 justify-center md:justify-start">
+                                <span class="text-5xl font-bold text-primary-900">${totalPct}%</span>
+                                <span class="text-lg text-primary-400">${totalScore}/${totalMax}</span>
+                            </div>
+                            <div class="mt-2">
+                                <span class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold ${overallLevel.class} text-white">${overallLevel.level}</span>
+                            </div>
+                        </div>
+                        <div class="relative" style="width: 140px; height: 140px;">
+                            <svg class="score-ring" width="140" height="140">
+                                <circle cx="70" cy="70" r="60" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+                                <circle cx="70" cy="70" r="60" fill="none" stroke="${overallLevel.color}" stroke-width="12" 
+                                    stroke-dasharray="${377}" stroke-dashoffset="${377 - (totalPct/100) * 377}" stroke-linecap="round"/>
+                            </svg>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-2xl font-bold text-primary-900">${totalPct}%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Journey Visualization -->
+                <div class="bg-primary-50 rounded-2xl p-6 mb-6 border border-primary-100">
+                    <h2 class="font-display text-lg font-bold text-primary-900 mb-4 text-center">Your Position in the AI Readiness Journey</h2>
+                    <div class="flex items-center justify-between max-w-2xl mx-auto">
+                        <div class="journey-step flex-1 text-center px-2">
+                            <div class="w-16 h-16 mx-auto mb-2 rounded-xl gradient-strategy flex items-center justify-center text-white font-bold text-xl">${sPct}%</div>
+                            <div class="text-sm font-semibold text-primary-900">Strategy</div>
+                            <div class="text-xs ${sLevel.textClass}">${sLevel.level}</div>
+                        </div>
+                        <div class="journey-step flex-1 text-center px-2">
+                            <div class="w-16 h-16 mx-auto mb-2 rounded-xl gradient-governance flex items-center justify-center text-white font-bold text-xl">${gPct}%</div>
+                            <div class="text-sm font-semibold text-primary-900">Governance</div>
+                            <div class="text-xs ${gLevel.textClass}">${gLevel.level}</div>
+                        </div>
+                        <div class="journey-step flex-1 text-center px-2">
+                            <div class="w-16 h-16 mx-auto mb-2 rounded-xl gradient-adoption flex items-center justify-center text-white font-bold text-xl">${aPct}%</div>
+                            <div class="text-sm font-semibold text-primary-900">Adoption</div>
+                            <div class="text-xs ${aLevel.textClass}">${aLevel.level}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dimension Cards -->
+                <div class="grid md:grid-cols-3 gap-4 mb-6">
+                    ${renderDimensionCard('strategy', 'AI Strategy Foundation', '🎯', 'gradient-strategy', scores.strategy.score, scores.strategy.max, sPct, sLevel)}
+                    ${renderDimensionCard('governance', 'AI Governance & Compliance', '📋', 'gradient-governance', scores.governance.score, scores.governance.max, gPct, gLevel)}
+                    ${renderDimensionCard('adoption', 'AI Adoption Readiness', '🚀', 'gradient-adoption', scores.adoption.score, scores.adoption.max, aPct, aLevel)}
+                </div>
+
+                <!-- Recommended Package -->
+                <div class="bg-gradient-to-br from-accent-500 to-accent-700 rounded-2xl p-6 mb-6 text-white">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <div class="text-accent-100 text-sm mb-1">Recommended Next Step</div>
+                            <h3 class="text-xl font-bold mb-2">${pkg.name}</h3>
+                            <p class="text-accent-100 text-sm mb-2">${pkg.description}</p>
+                            <div class="text-sm">
+                                <span class="font-semibold">${pkg.price}</span> • ${pkg.duration}
+                            </div>
+                        </div>
+                        <a href="mailto:${CONFIG.contact.email}?subject=Inquiry%20about%20${encodeURIComponent(pkg.name)}%20-%20${encodeURIComponent(state.profile.institution)}" 
+                            class="bg-white text-accent-700 font-semibold py-3 px-6 rounded-lg hover:bg-accent-50 transition-all whitespace-nowrap inline-flex items-center">
+                            Request Consultation
+                            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="bg-white rounded-2xl shadow-lg border border-primary-100 p-6 mb-6">
+                    <h2 class="font-display text-xl font-bold text-primary-900 mb-4">Recommended Actions</h2>
+                    <div class="space-y-5">
+                        ${recommendations.immediate.length ? `
+                            <div>
+                                <div class="flex items-center mb-3">
+                                    <div class="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
+                                    <h3 class="font-semibold text-red-600">Immediate (0-3 months)</h3>
+                                </div>
+                                <ul class="space-y-2 ml-5">
+                                    ${recommendations.immediate.map((rec, i) => `
+                                        <li class="text-primary-700 text-sm flex items-start">
+                                            <span class="w-5 h-5 rounded-full bg-red-100 text-red-600 text-xs flex items-center justify-center mr-2 flex-shrink-0 mt-0.5">${i+1}</span>
+                                            ${rec}
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                        ${recommendations.shortTerm.length ? `
+                            <div>
+                                <div class="flex items-center mb-3">
+                                    <div class="w-3 h-3 rounded-full bg-amber-500 mr-2"></div>
+                                    <h3 class="font-semibold text-amber-600">Short-term (3-6 months)</h3>
+                                </div>
+                                <ul class="space-y-2 ml-5">
+                                    ${recommendations.shortTerm.map((rec, i) => `
+                                        <li class="text-primary-700 text-sm flex items-start">
+                                            <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-600 text-xs flex items-center justify-center mr-2 flex-shrink-0 mt-0.5">${i+1}</span>
+                                            ${rec}
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                        ${recommendations.mediumTerm.length ? `
+                            <div>
+                                <div class="flex items-center mb-3">
+                                    <div class="w-3 h-3 rounded-full bg-accent-500 mr-2"></div>
+                                    <h3 class="font-semibold text-accent-600">Medium-term (6-12 months)</h3>
+                                </div>
+                                <ul class="space-y-2 ml-5">
+                                    ${recommendations.mediumTerm.map((rec, i) => `
+                                        <li class="text-primary-700 text-sm flex items-start">
+                                            <span class="w-5 h-5 rounded-full bg-accent-100 text-accent-600 text-xs flex items-center justify-center mr-2 flex-shrink-0 mt-0.5">${i+1}</span>
+                                            ${rec}
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+                    <button onclick="downloadPDF()" class="bg-accent-500 text-white font-semibold py-3 px-6 rounded-lg hover:bg-accent-600 transition-all shadow-lg inline-flex items-center justify-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Download PDF Report
+                    </button>
+                    <button onclick="restartAssessment()" class="bg-primary-100 text-primary-800 font-semibold py-3 px-6 rounded-lg hover:bg-primary-200 transition-all inline-flex items-center justify-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        New Assessment
+                    </button>
+                </div>
+
+                <!-- Footer -->
+                <div class="text-center pt-8 border-t border-primary-200">
+                    <p class="font-display text-lg text-primary-900 mb-1">${CONFIG.contact.company}</p>
+                    <p class="text-sm text-primary-600">AI Strategy • Governance • Adoption for Higher Education</p>
+                    <p class="text-sm text-primary-500 mt-2">${CONFIG.contact.email} • ${CONFIG.contact.website}</p>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    // ============================================
+    // EVENT HANDLERS
+    // ============================================
+    function startAssessment() { state.currentView = 'profile'; render(); }
+    function goBack() { state.currentView = 'welcome'; render(); }
+    
+    function submitProfile() {
+        let isValid = true;
+        const newProfile = {};
+        profileQuestions.forEach(q => {
+            const el = document.getElementById(q.id);
+            const value = el ? el.value.trim() : '';
+            if (q.required && !value) { if(el) el.style.borderColor = '#ef4444'; isValid = false; }
+            else if (q.type === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) { el.style.borderColor = '#ef4444'; isValid = false; }
+            else { if(el) el.style.borderColor = '#bcccdc'; newProfile[q.id] = value; }
+        });
+        if (isValid) { 
+            state.profile = newProfile; 
+            state.currentView = 'assessment'; 
+            state.currentSection = 'strategy'; 
+            state.currentQuestionIndex = 0; 
+            render(); 
+        }
+    }
+    
+    function selectOption(qId, idx) { state.answers[qId] = idx; render(); }
+    
+    function nextQuestion() {
+        const section = assessmentSections[state.currentSection];
+        const question = section.questions[state.currentQuestionIndex];
+        if (state.answers[question.id] === undefined) return;
+        
+        if (state.currentQuestionIndex < section.questions.length - 1) { 
+            state.currentQuestionIndex++; 
+        } else {
+            const sectionKeys = ['strategy', 'governance', 'adoption'];
+            const currentIndex = sectionKeys.indexOf(state.currentSection);
+            if (currentIndex < sectionKeys.length - 1) { 
+                state.currentSection = sectionKeys[currentIndex + 1]; 
+                state.currentQuestionIndex = 0; 
+            } else { 
+                state.currentView = 'results'; 
+            }
+        }
+        render();
+    }
+    
+    function prevQuestion() {
+        if (state.currentQuestionIndex > 0) { 
+            state.currentQuestionIndex--; 
+        } else {
+            const sectionKeys = ['strategy', 'governance', 'adoption'];
+            const currentIndex = sectionKeys.indexOf(state.currentSection);
+            if (currentIndex > 0) { 
+                state.currentSection = sectionKeys[currentIndex - 1]; 
+                state.currentQuestionIndex = assessmentSections[state.currentSection].questions.length - 1; 
+            } else { 
+                state.currentView = 'profile'; 
+            }
+        }
+        render();
+    }
+    
+    function goToQuestion(idx) { state.currentQuestionIndex = idx; render(); }
+    
+    function downloadPDF() { 
+        const scores = calculateScores();
+        generatePDF(state.profile, scores); 
+    }
+    
+    function restartAssessment() { 
+        state = { currentView: 'welcome', profile: {}, answers: {}, currentSection: null, currentQuestionIndex: 0, emailSent: false }; 
+        render(); 
+    }
+    
+    function attachEventListeners() {
+        if (state.currentView === 'assessment') {
+            document.onkeydown = (e) => {
+                const section = assessmentSections[state.currentSection];
+                const question = section.questions[state.currentQuestionIndex];
+                if (e.key >= '1' && e.key <= '4') { 
+                    const idx = parseInt(e.key) - 1; 
+                    if (idx < question.options.length) selectOption(question.id, idx); 
+                }
+                if (e.key === 'Enter' && state.answers[question.id] !== undefined) nextQuestion();
+            };
+        } else { 
+            document.onkeydown = null; 
+        }
+    }
+
+    // Initialize
+    render();
+    </script>
+</body>
+</html>
